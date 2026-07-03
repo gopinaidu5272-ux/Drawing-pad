@@ -1,0 +1,64 @@
+import tkinter as tk
+from tkinter import colorchooser, filedialog
+from PIL import Image, ImageDraw
+
+root = tk.Tk()
+root.title("Drawing Pad")
+
+color = "black"
+size = 5
+
+canvas = tk.Canvas(root, bg="white", width=900, height=600)
+canvas.pack(fill="both", expand=True)
+
+image = Image.new("RGB", (900, 600), "white")
+draw = ImageDraw.Draw(image)
+
+last_x = None
+last_y = None
+
+def start(event):
+    global last_x, last_y
+    last_x, last_y = event.x, event.y
+
+def paint(event):
+    global last_x, last_y
+    canvas.create_line(last_x, last_y, event.x, event.y, fill=color, width=size, capstyle=tk.ROUND, smooth=True)
+    draw.line((last_x, last_y, event.x, event.y), fill=color, width=size)
+    last_x, last_y = event.x, event.y
+
+def choose_color():
+    global color
+    c = colorchooser.askcolor()[1]
+    if c:
+        color = c
+
+def erase():
+    global color
+    color = "white"
+
+def clear():
+    canvas.delete("all")
+    draw.rectangle((0, 0, 900, 600), fill="white")
+
+def save():
+    file = filedialog.asksaveasfilename(defaultextension=".png", filetypes=[("PNG Image", "*.png")])
+    if file:
+        image.save(file)
+
+toolbar = tk.Frame(root)
+toolbar.pack(fill="x")
+
+tk.Button(toolbar, text="Color", command=choose_color).pack(side="left")
+tk.Button(toolbar, text="Eraser", command=erase).pack(side="left")
+tk.Button(toolbar, text="Clear", command=clear).pack(side="left")
+tk.Button(toolbar, text="Save", command=save).pack(side="left")
+
+slider = tk.Scale(toolbar, from_=1, to=20, orient="horizontal", label="Brush", command=lambda v: globals().update(size=int(v)))
+slider.set(5)
+slider.pack(side="left")
+
+canvas.bind("<Button-1>", start)
+canvas.bind("<B1-Motion>", paint)
+
+root.mainloop()
